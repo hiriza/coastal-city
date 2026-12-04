@@ -521,6 +521,8 @@ function renderDetail() {
   d.cat.value = s.cat;
   if (document.activeElement !== d.year) d.year.value = s.year || "";
   if (document.activeElement !== d.desc) d.desc.value = s.desc || "";
+  $("#d-title").textContent = s.name || "";
+  if (readOnly) requestAnimationFrame(() => { d.desc.style.height = "auto"; d.desc.style.height = d.desc.scrollHeight + "px"; }); // visitors read the whole idea, no scroll box
   const st = stageOf(s);
   const tag = $("#d-stage-tag");
   tag.className = "tag " + (st === "visualised" ? "green" : st === "sketched" ? "amber" : "idea");

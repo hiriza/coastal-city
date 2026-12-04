@@ -1027,3 +1027,46 @@ body.ro #d-log .x { display: none !important; }
   .ar-info { flex-direction: column; padding: 14px 16px 18px; }
   .ar-info h2 { font-size: 22px; }
 }
+
+/* ---------------- phone tidy (≤ 760px) ---------------- */
+@media (max-width: 760px) {
+  /* top bar: the five tabs fit on one line; swipe if a phone is narrower still */
+  .tabs { gap: 8px; justify-content: space-between; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a { padding: 6px 0 5px; font-size: 11px; letter-spacing: .04em; white-space: nowrap; flex-shrink: 0; }
+  .tabs i { display: none; }
+
+  /* the paper's section menu: one swipeable row */
+  .np-nav { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; gap: 18px; padding: 10px 2px; margin: 12px 0 18px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .np-nav::-webkit-scrollbar { display: none; }
+  .np-nav a { white-space: nowrap; flex-shrink: 0; }
+
+  /* the five short stories under the lead: a clean list */
+  .np-strip5 { grid-template-columns: 1fr; margin-top: 18px; padding-top: 0; }
+  .np-strip5 article, .np-strip5 article:first-child { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-left: 0; border-bottom: 1px solid var(--rule); align-items: center; }
+  .np-strip5 article:last-child { border-bottom: 0; }
+  .np-strip5 h3 { font-size: 15px; }
+
+  /* "Right now": photo on the left, headline on the right */
+  .np-now-item { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 0; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .np-now-item:last-child { border-bottom: 0; }
+  .np-now-item h4 { margin-top: 0 !important; font-size: 14px; }
+
+  /* map page: drawings two to a row */
+  .drawings { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .drawing h3, .drawing strong { font-size: 13px; }
+}
+
+/* visitors: the spot panel reads as text, not as a form */
+body.ro :is(#detail, .plot-side) :is(input, textarea, select):disabled { box-shadow: none !important; padding-left: 0; padding-right: 0; overflow: hidden; }
+body.ro #d-name:disabled { font-size: 24px; }
+body.ro .slot:not(.filled) { display: none; }
+body.ro .pair:has(.slot:not(.filled)) { grid-template-columns: 1fr; }
+body.ro .pair .slot.filled { aspect-ratio: 16 / 10; }
+@media (max-width: 760px) {
+  .drawing .cap b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13.5px; line-height: 1.25; }
+  .drawing .cap small { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+}
+.ro-title { display: none; }
+body.ro .ro-title { display: block; font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.15; margin: 4px 0 14px; }
+body.ro #d-name { display: none; }
