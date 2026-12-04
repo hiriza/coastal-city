@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="city-static" content="1">
+<title>Coastal City · city.za</title>
+<script>/* served under a path (…/city) without the final slash: add it so the relative links resolve */
+if (!location.pathname.endsWith("/") && !/\.[a-z]+$/i.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="nav">
+    <a class="logo" href="#front"><span class="mark"><svg viewBox="0 0 24 24"><path d="M4 20V11h4v9M10 20V5h4v15M16 20v-7h4v7M3 20h18"/></svg></span>city.za</a>
+    <nav class="tabs" id="tabs">
+      <a href="#front" data-page="front" class="on">Headlines</a>
+      <a href="#map" data-page="map">Map <i id="tab-count">0</i></a>
+      <a href="#people" data-page="people">People</a>
+      <a href="#origins" data-page="origins">Origins</a>
+      <a href="#archive" data-page="archive">Archives</a>
+    </nav>
+    <div class="nav-right">
+      <button class="pill soft" id="btn-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="t">Place a spot</span></button>
+    </div>
+  </header>
+
+  <div class="page" data-page="front" id="front" aria-label="Headlines"></div>
+  <div class="page" data-page="people" id="people" aria-label="People"></div>
+  <div class="page" data-page="origins" id="origins" aria-label="Origins" hidden></div>
+  <div class="page" data-page="archive" id="archive" aria-label="Archives" hidden></div>
+  <div class="page" data-page="map" hidden>
+  <section class="head" id="top">
+    <div class="crumbs">My city <span>›</span> Map <span class="tag" id="since">Imagined since 2008</span></div>
+    <div class="head-row">
+      <div class="head-text">
+        <input id="city-name" class="h1" spellcheck="false" aria-label="City name">
+        <div class="meta" id="head-meta"></div>
+      </div>
+    </div>
+    <ol class="stepper" id="stepper"></ol>
+  </section>
+
+  <section class="frame" id="map">
+    <div id="viewport">
+      <div id="stage">
+        <img class="region" id="img-region-far" src="assets/region-far.webp" alt="" draggable="false" style="left:-1358.2px;top:-1850.7px;width:4164.2px;height:4788.1px">
+        <img class="region" id="img-region-near" src="assets/region-near.webp" alt="" draggable="false" style="left:-700px;top:-40.7px;width:2681.5px;height:2011.1px">
+        <img id="img-plan" src="assets/plan.webp" alt="City plan" draggable="false">
+        <div id="sat-wrap"><img id="img-sat" src="assets/satellite.webp" alt="City from above" draggable="false"></div>
+        <svg id="overlay" viewBox="0 0 1448 1086" preserveAspectRatio="none"><defs><pattern id="trees" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.6" r="1.05"/><circle cx="4.1" cy="3.9" r=".8"/></pattern><pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3"/></pattern></defs><g id="ov-features"></g><g id="ov-grid"></g><rect id="city-edge" x="0" y="0" width="1448" height="1086"/></svg>
+      </div>
+      <div id="split-handle" hidden><span></span></div>
+      <div id="pins"></div>
+    </div>
+    <div class="map-tools">
+      <div class="seg" id="layer-seg" role="tablist" aria-label="Map layer">
+        <button data-layer="roads">Roads</button><button data-layer="blocks">Blocks</button><button data-layer="plan">Plan</button><button data-layer="sat">Aerial</button><button data-layer="split">Split</button>
+      </div>
+      <div class="inks" id="inks" title="Ink colour"><button data-ink="blue" style="--c:#2b3fa0"></button><button data-ink="red" style="--c:#e2404f"></button><button data-ink="black" style="--c:#1d221e"></button></div>
+      <button class="pill soft sm" id="btn-mapping" aria-pressed="false" title="Show the traced districts, water and roads"><svg viewBox="0 0 24 24"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13"/></svg>Mapping</button>
+      <button class="pill soft sm" id="btn-grid" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg>Grid</button>
+      <button class="icon" id="btn-labels" title="Show callouts" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/></svg></button>
+      <button class="icon" id="btn-fit" title="Fit city"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <aside class="brief" id="brief"></aside>
+    <ul class="road-legend" id="road-legend" aria-label="Road types">
+      <li><i class="lg-toll"></i>Inner toll ring</li>
+      <li><i class="lg-art"></i>Urban arterial</li>
+      <li><i class="lg-col"></i>District collector</li>
+      <li><i class="lg-loc"></i>Local street</li>
+      <li><i class="lg-walk"></i>Walking / cycling</li>
+      <li><i class="lg-wall"></i>Gated neighbourhood</li>
+    </ul>
+    <div id="hint" hidden></div>
+  </section>
+
+  <section class="cards two">
+    <article class="card" id="drawings">
+      <div class="card-head"><h2>Drawings</h2><span class="sub" id="drawings-sub"></span></div>
+      <div class="drawings" id="drawing-grid"></div>
+    </article>
+    <article class="card" id="spots">
+      <div class="card-head"><h2>All spots</h2><input id="search" type="search" placeholder="Search"></div>
+      <div class="chips" id="cat-filter"></div>
+      <div id="spot-list"></div>
+    </article>
+  </section>
+  </div>
+  <footer class="foot">Saved on this Mac · <span id="save-state">ready</span></footer>
+</div>
+
+<aside id="detail" hidden>
+  <div class="detail-head">
+    <span class="tag" id="d-stage-tag"></span>
+    <button class="icon" id="detail-close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="detail-body">
+    <input id="d-name" class="title-input" placeholder="Name this spot" spellcheck="false">
+    <div class="row">
+      <label class="field"><span>Kind</span><select id="d-cat"></select></label>
+      <label class="field small"><span>First imagined</span><input id="d-year" inputmode="numeric" placeholder="2008"></label>
+    </div>
+    <div class="field"><span>Stage</span><div class="status" id="d-status"></div></div>
+    <label class="field"><span>The idea</span><textarea id="d-desc" rows="5" placeholder="What is this place? Who is it for? What did you imagine when you drew it?"></textarea></label>
+
+    <div class="section-title">Sketch → visualisation <button class="pill soft sm" id="d-add-view">Add view</button></div>
+    <input type="file" id="d-upload" accept="image/*" hidden>
+    <div class="views" id="d-views"></div>
+
+    <div class="section-title">Development log</div>
+    <form id="log-form">
+      <input type="date" id="log-date">
+      <input id="log-text" placeholder="What changed in the design?">
+      <button class="pill dark sm" type="submit">Log</button>
+    </form>
+    <ol class="log" id="d-log"></ol>
+
+    <div class="danger-row">
+      <button class="pill soft sm" id="d-move">Move pin</button>
+      <button class="pill soft sm danger" id="d-delete">Delete spot</button>
+    </div>
+  </div>
+</aside>
+
+<div id="viewer" hidden>
+  <div class="vw-stage" id="vw-stage">
+    <img id="vw-render" alt="">
+    <div class="vw-clip" id="vw-clip"><img id="vw-sketch" alt=""></div>
+    <div class="vw-handle" id="vw-handle"><span></span></div>
+    <div class="vw-tag left">Sketch</div><div class="vw-tag right">Visualisation</div>
+  </div>
+  <div class="vw-bar">
+    <div><strong id="vw-title"></strong> <span id="vw-cap"></span></div>
+    <div class="seg" id="vw-seg"><button data-m="sketch">Sketch</button><button data-m="split">Compare</button><button data-m="render">Visualisation</button></div>
+    <button class="icon" id="vw-close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>
+<div id="plot" hidden>
+  <div class="plot-card">
+    <div class="plot-main">
+      <div class="plot-top">
+        <div class="seg" id="tool-seg">
+          <button data-tool="select" title="Select & move (V)">Select</button>
+          <button data-tool="block" title="Draw a building block (B)">Block</button>
+          <button data-tool="plot" title="Draw a plot (P)">Plot</button>
+          <button data-tool="street" title="Draw a street: click points, double-click to finish (S)">Street</button>
+          <button data-tool="split" title="Cut a plot or block in two with a line (X)">Split</button>
+        </div>
+        <div class="seg" id="plot-layer"><button data-l="roads">Roads</button><button data-l="blocks">Blocks</button><button data-l="plan">Plan</button><button data-l="sat">Aerial</button></div>
+      </div>
+      <svg id="plot-svg" preserveAspectRatio="xMidYMid meet">
+        <defs><pattern id="trees2" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.6" r="1.05"/><circle cx="4.1" cy="3.9" r=".8"/></pattern><pattern id="hatch2" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3"/></pattern></defs>
+        <image id="plot-img" x="0" y="0" width="1448" height="1086" preserveAspectRatio="none"/>
+        <rect id="plot-cell" fill="none"/>
+        <g id="plot-features"></g><g id="plot-temp"></g><g id="plot-handles"></g>
+      </svg>
+      <div class="plot-hint" id="plot-hint"></div>
+      <div class="plot-nav">
+        <button class="icon" data-dir="-1,0" title="Square to the left">←</button>
+        <button class="icon" data-dir="0,-1" title="Square above">↑</button>
+        <button class="icon" data-dir="0,1" title="Square below">↓</button>
+        <button class="icon" data-dir="1,0" title="Square to the right">→</button>
+      </div>
+    </div>
+    <aside class="plot-side">
+      <div class="detail-head"><span class="tag" id="cell-tag">C4</span><button class="icon" id="plot-close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="detail-body">
+        <input id="cell-name" class="title-input" placeholder="Name this area">
+        <div class="row">
+          <label class="field"><span>Zoning</span><select id="cell-zone"></select></label>
+        </div>
+        <label class="field"><span>Notes</span><textarea id="cell-notes" rows="3" placeholder="What happens in this part of the city?"></textarea></label>
+        <div class="section-title">In this square <span class="sub" id="feat-count"></span></div>
+        <div id="feat-list"></div>
+        <div id="feat-edit" hidden>
+          <div class="section-title" id="feat-title">Block</div>
+          <label class="field"><span>Name</span><input id="f-name" placeholder="e.g. World Finance Center"></label>
+          <div class="row">
+            <label class="field"><span id="f-kind-label">Use</span><select id="f-kind"></select></label>
+            <label class="field small" id="f-num-wrap"><span id="f-num-label">Floors</span><input id="f-num" inputmode="numeric"></label>
+          </div>
+          <label class="field"><span>Notes</span><textarea id="f-notes" rows="3"></textarea></label>
+          <div class="danger-row"><span class="sub">Drag corners to reshape · Delete key removes</span><button class="pill soft sm danger" id="f-delete">Delete</button></div>
+        </div>
+        <div class="section-title">Street network</div>
+        <p class="sub net-help">Roads follow a hierarchy: highways (no side streets join them) → avenues and streets → a ring street one block in from each district edge → collectors, the only streets that run out to the main roads → local streets between them. Every street meets another street at both ends: there are no dead ends. Blocks are the land between the streets. After you move, add or delete streets, rebuild the blocks; streets and blocks you edited yourself are kept. Select a street to read why it is there.</p>
+        <div class="net-row">
+          <button class="pill dark sm" id="btn-reblock" title="Cut the district into blocks along its current streets">Rebuild blocks</button>
+          <button class="pill soft sm" id="btn-restreet" title="Replace the generated local streets with a new layout (e.g. after splitting a district)">Redraw local streets</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="app.js"></script>
+<script src="roads.js"></script>
+<script src="people.js"></script>
+<script src="notables.js"></script>
+<script src="news.js"></script>
+<script src="origins.js"></script>
+<script src="archive.js"></script>
+</body>
+</html>
