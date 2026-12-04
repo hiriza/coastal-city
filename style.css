@@ -1092,3 +1092,25 @@ body[data-layer="3d"] #btn-mapping, body[data-layer="3d"] #btn-grid, body[data-l
 .v3-wait { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .75); font-size: 14px; letter-spacing: .02em; }
 @media (max-width: 760px) { .v3-help { display: none; } .v3-ctl { right: 10px; bottom: 10px; } .v3-lab { font-size: 9.5px; } .v3-lab span { padding: 2px 5px; } .v3-lab i { height: 9px; } }
 .v3-wait[hidden] { display: none; }
+
+/* the brief sits below the map on every screen, never floating over it */
+.brief { position: static; width: auto; max-height: none; margin-top: 8px; box-shadow: none; }
+@media (min-width: 761px) {
+  .brief { padding: 22px 26px; }
+  .brief p { max-width: 760px; }
+  .brief .thumbs { max-width: 420px; }
+  .brief .btns { flex-direction: row; flex-wrap: wrap; }
+  .brief .btns > * { flex: 0 1 260px; }
+}
+/* 3D look switch, and the light "drawing" look */
+.v3-style { position: absolute; left: 14px; top: 14px; display: flex; padding: 3px; gap: 2px; background: rgba(255, 255, 255, .92); border-radius: 2px; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
+.v3-style button { border: 0; background: none; padding: 6px 12px; font: 600 11px/1 var(--sans, system-ui); letter-spacing: .04em; color: #4a4f57; cursor: pointer; border-radius: 2px; }
+.v3-style button.on { background: #141d2a; color: #fff; }
+#view3d.drawing { background: #e6e6e3; }
+#view3d.drawing .v3-help, #view3d.drawing .v3-wait { color: rgba(0, 0, 0, .45); }
+#view3d.drawing .v3-style { box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+#view3d.drawing .v3-lab span { background: #f3f1e8; color: #1f4a35; border: 1px solid #c8c5b7; text-transform: uppercase; letter-spacing: .08em; font-size: 10px; backdrop-filter: none; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
+#view3d.drawing .v3-lab i { width: 9px; height: 13px; background: #1f4a35; clip-path: polygon(0 0, 100% 0, 50% 100%); margin-top: 2px; }
+#view3d.drawing .v3-lab:hover span, #view3d.drawing .v3-lab.on span { background: #1f4a35; color: #fff; border-color: #1f4a35; }
+@media (max-width: 760px) { .v3-style { left: 10px; top: auto; bottom: 10px; } }
+@media (max-width: 760px) { #view3d.drawing .v3-lab span { font-size: 8px; padding: 2px 5px; letter-spacing: .05em; } #view3d.drawing .v3-lab i { width: 7px; height: 9px; } }

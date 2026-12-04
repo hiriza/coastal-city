@@ -138,7 +138,7 @@ const vp = $("#viewport"), stage = $("#stage"), pinsEl = $("#pins"), satWrap = $
 let view = { s: 1, tx: 0, ty: 0 }, minS = 0.3;
 let split = 0.5;
 let layer = "plan";
-const briefOverlay = () => !matchMedia("(max-width: 760px)").matches;
+const briefOverlay = () => false;  // the brief sits below the map, never over it
 
 function fit() {
   const r = vp.getBoundingClientRect();
@@ -376,7 +376,7 @@ function renderHead() {
   $("#tab-count").textContent = total;
   const td = $("#tab-drawings"); if (td) td.textContent = drawings;
   const steps = [["Placed on the map", total], ["Sketched", c.sketched + c.visualised], ["Visualised", c.visualised], ["Every spot visualised", c.visualised === total && total ? total : 0]];
-  $("#stepper").innerHTML = steps.map(([n, v], i) => {
+  if ($("#stepper")) $("#stepper").innerHTML = steps.map(([n, v], i) => {
     const on = v > 0;
     return (i ? `<li class="line ${on ? "" : "off"}"></li>` : "") +
       `<li><span class="dot ${on ? "" : "off"}">${on ? ICON.check : ""}</span>${n}${i < 3 ? ` <b>${v}</b>` : ""}</li>`;
