@@ -1114,3 +1114,54 @@ body[data-layer="3d"] #btn-mapping, body[data-layer="3d"] #btn-grid, body[data-l
 #view3d.drawing .v3-lab:hover span, #view3d.drawing .v3-lab.on span { background: #1f4a35; color: #fff; border-color: #1f4a35; }
 @media (max-width: 760px) { .v3-style { left: 10px; top: auto; bottom: 10px; } }
 @media (max-width: 760px) { #view3d.drawing .v3-lab span { font-size: 8px; padding: 2px 5px; letter-spacing: .05em; } #view3d.drawing .v3-lab i { width: 7px; height: 9px; } }
+
+/* ---------- public facilities (facilities.js) ---------- */
+#facpins { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.facp { position: absolute; translate: -50% -50%; pointer-events: auto; display: flex; align-items: center; gap: 4px; padding: 3px; border: 0; border-radius: 999px; background: #1d221e; color: #fff; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.35); font: 600 10.5px/1 var(--sans, system-ui); white-space: nowrap; }
+.facp .fac-ic { width: 13px; height: 13px; }
+.facp:not(.major) { padding: 2.5px; background: #fff; color: #1d221e; border: 1px solid #1d221e; }
+.facp:not(.major) .fac-ic { width: 11px; height: 11px; }
+.facp.major span { display: none; padding-right: 5px; }
+#facpins.named .facp.major span { display: inline; }
+.facp:hover { background: #fff; color: #1d221e; }
+.fac-ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.fac-card { position: absolute; left: 14px; bottom: 14px; z-index: 7; width: min(340px, calc(100% - 28px)); background: #fff; border-top: 3px solid #1d221e; box-shadow: 0 6px 24px rgba(0,0,0,.22); padding: 14px 16px 16px; }
+.fac-card h3 { margin: 4px 0 6px; font-family: var(--serif); font-weight: 400; font-size: 19px; line-height: 1.2; }
+.fac-card p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+.fac-kind { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.fac-kind .fac-ic { width: 14px; height: 14px; }
+.fac-x { position: absolute; right: 8px; top: 6px; border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink-2); }
+#view3d ~ .fac-card, .fac-card { z-index: 8; }
+/* in 3D */
+.v3-fac span { display: flex; align-items: center; gap: 4px; }
+.v3-fac .fac-ic { width: 12px; height: 12px; }
+.v3-fac:not(.major) span { padding: 3px; border-radius: 999px; background: #fff; color: #141d2a; }
+#view3d.drawing .v3-fac:not(.major) span { padding: 3px; border-radius: 999px; background: #fff; color: #1f4a35; border-color: #1f4a35; }
+.v3-fac:not(.major) { translate: -50% -50%; }
+/* the City services card */
+.services { margin-top: 18px; }
+.sv-grid { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); gap: 36px; margin-top: 14px; }
+.sv-big { display: inline-flex; flex-direction: column; margin: 0 28px 14px 0; }
+.sv-big b { font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1; }
+.sv-big span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin-top: 4px; }
+.sv-ages { display: grid; gap: 5px; margin: 6px 0 12px; }
+.sv-age { display: grid; grid-template-columns: 44px 1fr 40px; align-items: center; gap: 8px; font-size: 12px; }
+.sv-age i { display: block; height: 4px; background: linear-gradient(90deg, #1d221e var(--w), #e6e6e2 var(--w)); }
+.sv-age em { font-style: normal; color: var(--ink-2); text-align: right; }
+.sv-note { font-size: 11.5px; line-height: 1.5; color: var(--ink-3, #888); margin: 0; }
+.sv-h { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; margin: 4px 0 6px; }
+.sv-h + .sv-row, .sv-row + .sv-h { margin-top: 0; }
+.sv-needs .sv-h:not(:first-child) { margin-top: 20px; }
+.sv-row { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; font: inherit; color: inherit; }
+.sv-row .fac-ic { width: 16px; height: 16px; margin-top: 2px; }
+.sv-row b { display: block; font-size: 13.5px; font-weight: 600; }
+.sv-row small { display: block; font-size: 12px; line-height: 1.45; color: var(--ink-2); margin-top: 2px; }
+.sv-served { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sv-site { cursor: pointer; grid-template-columns: 18px 1fr; }
+.sv-site:hover b { text-decoration: underline; }
+@media (max-width: 760px) { .sv-grid { grid-template-columns: 1fr; gap: 18px; } .sv-big b { font-size: 28px; } }
+body[data-layer="3d"] #facpins { display: none; }
+.v3-fac .fac-name { font-style: normal; }
+.v3-labels.far .v3-fac .fac-name, .v3-labels.far .v3-fac.major > i { display: none; }
+.v3-labels.far .v3-fac.major { translate: -50% -50%; }
+.v3-labels.far .v3-fac.major span { padding: 3px; border-radius: 999px; }
