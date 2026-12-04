@@ -1,4 +1,4 @@
-/* city.za — Archives: every sketch in one place, oldest first.
+/* city.za — the archive: every sketch in one place, oldest first (the right-hand column of the Origins page).
  *
  * Three sources: the 2008 sketchbook (SKETCHES in origins.js, plus the first map), the sketches
  * attached to spots on the map (spot.views[].sketch), and sketches added here (city.archive).
@@ -48,22 +48,21 @@ function renderArchive() {
   <section class="ar">
     <header class="ar-head">
       <div class="og-kicker">The archive</div>
-      <h1 class="ar-title">Every sketch, in one place</h1>
-      <p class="ar-dek">${all.length} drawings of ${esc(city.name || "the city")}, from the 2008 sketchbook to today. ${withNow} of them have become a picture of the place they imagined.</p>
+      <h2 class="ar-title">Every sketch, in one place</h2>
+      <p class="ar-dek">${all.length} drawings, from the 2008 sketchbook to today. ${withNow} have become a picture of the place they imagined.</p>
     </header>
     <div class="ar-bar">
       <div class="ar-years" role="tablist" aria-label="Year">
         <button data-year="all" class="${arYear === "all" ? "on" : ""}">All <i>${all.length}</i></button>
         ${years.map((y) => `<button data-year="${esc(y)}" class="${arYear === y ? "on" : ""}">${esc(y)} <i>${all.filter((a) => arYearOf(a.date) === y).length}</i></button>`).join("")}
       </div>
-      ${readOnly ? "" : `<button class="pill dark sm" data-ar="add">Add a sketch</button>`}
+      ${readOnly ? "" : `<button class="pill dark sm" data-ar="add">Add</button>`}
     </div>
     <div class="ar-grid">
       ${shown.map((a) => `<button class="ar-card" data-ar-open="${esc(a.id)}">
         <span class="ar-pic"><img src="${esc(a.src)}" alt="${esc(a.title)}" loading="lazy">${a.now ? `<b class="ar-now">Now</b>` : ""}</span>
         <time>${esc(a.date || "Undated")}</time>
         <strong>${esc(a.title)}</strong>
-        <small>${esc(a.from)}</small>
       </button>`).join("") || `<p class="ar-empty">No sketches from this year yet.</p>`}
     </div>
   </section>

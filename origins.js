@@ -70,6 +70,7 @@ function renderOrigins() {
   const T = ORIGINS_TEXT, name = esc(city.name || "Coastal City");
   const spotOf = (words) => (city.spots || []).find((s) => words.some((w) => s.name.toLowerCase().includes(w.toLowerCase())));
   root.innerHTML = `
+  <div class="og-layout">
   <article class="og">
     <header class="og-head">
       <div class="og-kicker">${esc(T.kicker)}</div>
@@ -121,7 +122,10 @@ function renderOrigins() {
     <div class="og-sign">— Nuriza</div>
     <nav class="og-next"><a href="#map">Explore the map</a><a href="#people">Meet the people</a><a href="#front">Read today’s paper</a></nav>
   </article>
+  <aside class="og-side" id="archive" aria-label="The archive"></aside>
+  </div>
   <dialog class="og-box" id="og-box"><button class="og-box-x" aria-label="Close">×</button><img alt=""></dialog>`;
+  if (typeof renderArchive === "function") renderArchive();
 }
 
 document.addEventListener("click", (e) => {

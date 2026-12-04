@@ -257,6 +257,7 @@ function setLayer(l) {
   document.querySelectorAll("#layer-seg button").forEach((b) => b.classList.toggle("on", b.dataset.layer === l));
   try { localStorage.setItem("city.za.layer", l); } catch (_) {}
   apply();
+  if (typeof city3d === "function") city3d(l === "3d");
 }
 $("#layer-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setLayer(b.dataset.layer); });
 
@@ -717,7 +718,7 @@ const tabs = [...document.querySelectorAll("#tabs a")];
 let page = "", mapShown = false;
 function route() {
   const h = location.hash.slice(1) || "front";
-  const p = h === "front" || h.startsWith("story") || h.startsWith("section-") ? "front" : h === "people" || h.startsWith("citizen") || h.startsWith("notable") ? "people" : h === "origins" ? "origins" : h === "archive" ? "archive" : "map";
+  const p = h === "front" || h.startsWith("story") || h.startsWith("section-") ? "front" : h === "people" || h.startsWith("citizen") || h.startsWith("notable") ? "people" : h === "origins" || h === "archive" ? "origins" : "map";
   const changed = p !== page;
   page = p;
   document.querySelectorAll(".page").forEach((el) => (el.hidden = el.dataset.page !== p));
@@ -733,7 +734,7 @@ function route() {
   if (p === "front" && typeof renderFront === "function") renderFront(h);
   if (p === "people" && typeof renderPeople === "function") renderPeople(h);
   if (p === "origins" && typeof renderOrigins === "function") renderOrigins();
-  if (p === "archive" && typeof renderArchive === "function") renderArchive();
+  if (p === "origins" && h === "archive") setTimeout(() => $("#archive")?.scrollIntoView({ block: "start" }), 50);
   if (changed) window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);

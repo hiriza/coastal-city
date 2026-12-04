@@ -18,7 +18,6 @@ if (!location.pathname.endsWith("/") && !/\.[a-z]+$/i.test(location.pathname)) l
       <a href="#map" data-page="map">Map <i id="tab-count">0</i></a>
       <a href="#people" data-page="people">People</a>
       <a href="#origins" data-page="origins">Origins</a>
-      <a href="#archive" data-page="archive">Archives</a>
     </nav>
     <div class="nav-right">
       <button class="pill soft" id="btn-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="t">Place a spot</span></button>
@@ -28,7 +27,6 @@ if (!location.pathname.endsWith("/") && !/\.[a-z]+$/i.test(location.pathname)) l
   <div class="page" data-page="front" id="front" aria-label="Headlines"></div>
   <div class="page" data-page="people" id="people" aria-label="People"></div>
   <div class="page" data-page="origins" id="origins" aria-label="Origins" hidden></div>
-  <div class="page" data-page="archive" id="archive" aria-label="Archives" hidden></div>
   <div class="page" data-page="map" hidden>
   <section class="head" id="top">
     <div class="crumbs">My city <span>›</span> Map <span class="tag" id="since">Imagined since 2008</span></div>
@@ -52,10 +50,17 @@ if (!location.pathname.endsWith("/") && !/\.[a-z]+$/i.test(location.pathname)) l
       </div>
       <div id="split-handle" hidden><span></span></div>
       <div id="pins"></div>
+      <div id="view3d" hidden>
+        <canvas aria-label="The city in 3D"></canvas>
+        <div class="v3-labels"></div>
+        <div class="v3-ctl" aria-label="3D view"><button data-v3="left" title="Turn left">⟲</button><button data-v3="right" title="Turn right">⟳</button><button data-v3="top" title="Tilt: from above / oblique">⤓</button><button data-v3="home" title="Back to the start">⌂</button></div>
+        <p class="v3-help">Drag to move · right-drag or two fingers to turn · scroll or pinch to zoom</p>
+        <div class="v3-wait" hidden>Building the city…</div>
+      </div>
     </div>
     <div class="map-tools">
       <div class="seg" id="layer-seg" role="tablist" aria-label="Map layer">
-        <button data-layer="roads">Roads</button><button data-layer="blocks">Blocks</button><button data-layer="plan">Plan</button><button data-layer="sat">Aerial</button><button data-layer="split">Split</button>
+        <button data-layer="roads">Roads</button><button data-layer="blocks">Blocks</button><button data-layer="plan">Plan</button><button data-layer="sat">Aerial</button><button data-layer="split">Split</button><button data-layer="3d">3D</button>
       </div>
       <div class="inks" id="inks" title="Ink colour"><button data-ink="blue" style="--c:#2b3fa0"></button><button data-ink="red" style="--c:#e2404f"></button><button data-ink="black" style="--c:#1d221e"></button></div>
       <button class="pill soft sm" id="btn-mapping" aria-pressed="false" title="Show the traced districts, water and roads"><svg viewBox="0 0 24 24"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13"/></svg>Mapping</button>
@@ -203,5 +208,6 @@ if (!location.pathname.endsWith("/") && !/\.[a-z]+$/i.test(location.pathname)) l
 <script src="news.js"></script>
 <script src="origins.js"></script>
 <script src="archive.js"></script>
+<script src="city3d.js"></script>
 </body>
 </html>
