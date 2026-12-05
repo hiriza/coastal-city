@@ -97,14 +97,17 @@ function renderOrigins() {
       <h2 class="og-label">The sketchbook, 2008–2010</h2>
       ${SKETCHES.map((k, i) => {
         const s = k.spot ? spotOf(k.spot) : null;
-        return `<article class="og-sk${k.now ? " has-now" : ""}">
-        <button class="og-zoom og-sk-pic" data-og="${skSrc(k.src)}" aria-label="Open larger"><img src="${skSrc(k.src)}" alt="${esc(k.title)}, ${esc(k.date)}" loading="lazy"></button>
-        <div class="og-sk-text">
-          <div class="og-sk-n">${String(i + 1).padStart(2, "0")}</div>
-          <time>${esc(k.date)}</time>
+        const fig = (src, alt, tag, cap) => `<figure class="og-sk-fig"><button class="og-zoom" data-og="${esc(src)}" aria-label="Open larger"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"></button><figcaption><b>${tag}</b> · ${cap}</figcaption></figure>`;
+        return `<article class="og-sk">
+        <div class="og-sk-rail"><span class="og-sk-n">${String(i + 1).padStart(2, "0")}</span><time>${esc(k.date)}</time></div>
+        <div class="og-sk-body">
           <h3>${esc(k.title)}</h3>
           <p>${esc(k.note)}</p>
-          ${k.now ? `<figure class="og-now"><button class="og-zoom" data-og="${esc(k.now.src)}"><img src="${esc(k.now.src)}" alt="" loading="lazy"></button><figcaption><b>Now</b> · ${esc(k.now.caption)}${s ? ` <a href="#" data-map="${s.x},${s.y}">On the map</a>` : ""}</figcaption></figure>` : ""}
+          <div class="og-sk-pics">
+            ${fig(skSrc(k.src), `${k.title}, ${k.date}`, "Then", `pencil, ${esc(k.date)}`)}
+            ${k.now ? fig(k.now.src, k.title, "Now", `${esc(k.now.caption)}${s ? ` <a href="#" data-map="${s.x},${s.y}">On the map</a>` : ""}`)
+              : `<div class="og-sk-empty">Not built yet</div>`}
+          </div>
         </div>
       </article>`;
       }).join("")}

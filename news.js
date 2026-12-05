@@ -96,6 +96,19 @@ function photoFor(s, seed) {
 /* ---------------- story templates ----------------
  * Each returns {sec, kicker, head, dek, body:[html paragraphs], at?:spot} or null when the city lacks the place.
  * hot: true marks stories exciting enough to lead the paper. */
+/* the paper's sections in the nav (Riza, 2026-12-04): each groups story templates by key (notables as "nb-<key>",
+ * spot logs as "log-…"); a user's own story goes by its sec. Stories outside these still run on the front page. */
+const NAV = {
+  development: ["City Development", ["skyline", "ribbonHotel", "nb-arini", "log-"], ["dev"]],
+  innovation: ["Innovation", ["robotics", "mangroves", "natPark", "dolphins", "nb-hendra", "nb-ratna", "nb-yohana"], []],
+  fashion: ["Fashion", ["mallSale", "nb-dimas", "nb-amara"], []],
+  companies: ["Companies", ["airport", "megaShip", "canalLunch", "newCafe", "nb-mei", "nb-yusuf", "nb-arif", "nb-sekar", "arus", "nb-damar"], ["business"]],
+  infrastructure: ["Infrastructure", ["tollRecord", "skywalk", "ferry", "morningRush", "rushHour", "railCanyon", "storm", "bridgeRun", "nb-laksmana", "nb-kenji", "nb-citra"], ["city"]],
+  entertainment: ["Entertainment", ["themePark", "raceWeekend", "monument", "lanterns", "futsal", "golf", "nb-putri", "nb-kirana", "nb-rahul", "nb-sophie", "nb-bima", "nb-rangga", "nb-nadia", "nb-wayan", "nb-maya", "nb-omar"], ["culture", "sport"]],
+  hoods: ["Neighbourhoods", ["gates", "spotlight", "nightMarket", "hawker", "promenade", "parkMornings", "chess", "centenarian", "wedding", "nb-teguh"], ["hoods", "society"]],
+};
+const storyKey = (s) => String(s.id).slice(11);
+const inNav = (k, s) => { const n = NAV[k]; if (!n) return s.sec === k; const key = storyKey(s); return s.own ? n[2].includes(s.sec) : n[1].some((t) => (t.endsWith("-") ? key.startsWith(t) : key === t)); };
 const SEC = { city: "City", society: "Society", business: "Business", sport: "Sport", culture: "Culture & leisure", hoods: "Neighbourhoods", dev: "Building the city", nature: "Nature" };
 const STORIES = {
   tollRecord(r, x) {
@@ -404,6 +417,223 @@ const STORIES = {
   },
 };
 
+/* ---------------- the city's famous faces ----------------
+ * Each issue picks four of the prominent citizens (notables.js) and runs a story about each: what they did this
+ * week, in their own words, with their portrait. Names link to their profile on the People page (#notable-<key>),
+ * and a fan or a neighbour from the citizen model gets a line too ("%fan"). */
+const nbLink = (n) => `<a href="#notable-${n.key}" class="cit">${esc(n.name)}</a>`;
+const nbWho = (n) => `${nbLink(n)}, ${n.age}, ${esc(n.role.toLowerCase())}`;
+const nbSays = (n, text) => `“${text}${/[?!.]$/.test(text) ? "" : ","}” said ${nbLink(n)}.`;
+const nbPic = (n) => ({ src: `assets/people/${n.key}.webp`, caption: `${esc(n.name)}, ${esc(n.role.toLowerCase())}. ${esc(n.known)}` });
+const NB_STORIES = {
+  arini: (r, x, n) => ({ hot: true, sec: "dev", kicker: "Architecture", at: x.S.marina,
+    head: `${esc(n.name)} unveils her next tower: “the last one I draw by hand”`,
+    dek: `The architect of the twin towers shows a timber-and-glass tower for the marina, and says it will be her final building.`,
+    body: [`${nbWho(n)}, showed the model of her newest tower to a packed room at ${placeLink(x.S.marina, "the World Finance Center")} yesterday: ${r.int(48, 70)} floors of glass over a timber frame, with gardens every tenth floor.`,
+      nbSays(n, "I took the ferry three times to see where it would stand against the others. It has to look right from the water first"), "%fan"] }),
+  kirana: (r, x, n) => ({ hot: true, sec: "culture", kicker: "Film", at: x.S.port,
+    head: `${esc(n.name)} returns to the docks: ${r.pick(["Tide Line 2", "Harbour Lights", "The Pilot’s Daughter"])} starts shooting at the Seaport`,
+    dek: `Fans lined the port fence at dawn to catch the city’s favourite actress on set.`,
+    body: [`The cranes of ${placeLink(x.S.port)} became a film set this week as ${nbWho(n)}, began shooting her new film on the quays where Tide Line was made.`,
+      nbSays(n, "The port is the best actor in the film. I only have to keep up with it"), "%fan"] }),
+  dimas: (r, x, n) => ({ sec: "society", kicker: "Fashion", at: x.S.towers,
+    head: `${esc(n.name)} swaps the runway for the coffee bar, for one morning only`,
+    dek: `The model went back to the counter where he was discovered, and the queue reached the skywalk.`,
+    body: [`${nbWho(n)}, put his old apron on at the ${placeLink(x.S.towers, "twin towers mall")} on Saturday to raise money for the city’s youth music programme. ${n0(r.int(600, 1400))} coffees later, the café had raised ${r.int(120, 380)} million rupiah.`,
+      nbSays(n, "My latte art is still bad. Nobody complained, so either it got better or they are being kind"), "%fan"] }),
+  bima: (r, x, n) => { const a = r.int(2, 4), b = r.int(0, a - 1);
+    return { hot: true, sec: "sport", kicker: "Football", at: x.S.south,
+      head: `${esc(n.name)} scores twice as Coastal City FC win ${a}–${b}`,
+      dek: `The captain’s second came from thirty metres, and the stadium is still talking about it.`,
+      body: [`${nbWho(n)}, captained Coastal City FC to a ${a}–${b} win last night, scoring the opener from the spot and a second from thirty metres that left the keeper standing.`,
+        nbSays(n, "I saw the keeper two steps off his line and thought, why not. My coach thinks I should have passed"), "%fan"] }; },
+  sekar: (r, x, n) => ({ sec: "society", kicker: "Food", at: x.S.towers,
+    head: `${esc(n.name)} cooks for ${r.int(300, 600)} at the night market, at the old price`,
+    dek: `The chef of the city’s most booked terrace went back to her first wok for one night.`,
+    body: [`Once a week ${nbWho(n)}, cooks at the night market stall where she started. This week the queue passed ${r.int(300, 600)} people before the charcoal was hot.`,
+      nbSays(n, "Grilled fish, sambal matah, rice. Same as twenty years ago. If I change it my mother will find out"), "%fan"] }),
+  rangga: (r, x, n) => ({ hot: true, sec: "sport", kicker: "Motorsport", at: x.S.race,
+    head: `${esc(n.name)} breaks the lap record at the Race Circuit`,
+    dek: `A 1:${r.int(31, 39)}.${r.int(100, 999)} lap in testing, a week before the Coastal Grand Prix.`,
+    body: [`${nbWho(n)}, lapped ${placeLink(x.S.race)} faster than anyone before in a test session yesterday, a week before he defends his home Grand Prix.`,
+      nbSays(n, "The car felt light, the track was cool after the rain. And yes, I drove to the circuit at the speed limit"), "%fan"] }),
+  maya: (r, x, n) => ({ sec: "city", kicker: "Television", at: x.S.marina,
+    head: `${esc(n.name)} marks ${r.int(20, 22)} years of the eight o’clock news`,
+    dek: `The city’s favourite anchor began as a traffic reporter in a helicopter over the toll ring.`,
+    body: [`For two decades half the city has heard the day’s news from ${nbWho(n)}. Last night the Coastal One studio at ${placeLink(x.S.marina, "the World Finance Center")} surprised her with a cake shaped like the old traffic helicopter.`,
+      nbSays(n, "I used to read the jams from the sky. Now I read everything else. The jams are still the most popular part"), "%fan"] }),
+  laksmana: (r, x, n) => ({ hot: true, sec: "city", kicker: "City Hall",
+    head: `Mayor ${esc(n.name.split(" ").pop())} rides the first bus on the new express line`,
+    dek: `The line runs from the suburbs to downtown on the toll ring every six minutes; the mayor has taken the bus to work ${n0(r.int(2400, 3200))} times.`,
+    body: [`${nbWho(n)}, rode the first bus on the new express line this morning, as he has ridden to City Hall every working day since he was elected.`,
+      nbSays(n, "If the bus is late, I am late, and everybody knows it. That is the best quality control there is"), "%fan"] }),
+  putri: (r, x, n) => ({ hot: true, dusk: true, sec: "culture", kicker: "Music", at: x.S.theme,
+    head: `${esc(n.name)} sells out the Theme Park amphitheatre in ${r.int(3, 9)} minutes`,
+    dek: `${n0(r.int(14, 22) * 1000)} tickets for the singer’s homecoming show, and a new song written on the bus.`,
+    body: [`Tickets for ${nbWho(n)}, at ${placeLink(x.S.theme)} went in minutes. She will play Lampu Pelabuhan last, as always, and a new song she says she wrote on the number ${r.int(4, 19)} bus.`,
+      nbSays(n, "Every song I like, I wrote on the bus home. I should buy the bus company a present"), "%fan"] }),
+  hendra: (r, x, n) => ({ sec: "business", kicker: "Tech", at: x.S.marina,
+    head: `Tumpang passes ${r.int(5, 8) * 100},000 daily trips; ${esc(n.name)} adds the ferry`,
+    dek: `One tap now covers the buses, the bikes and the bay ferry.`,
+    body: [`${nbWho(n)}, says his app Tumpang now carries more than half a million trips a day, and from Monday it pays for the bay ferry to ${placeLink(x.S.marina, "the World Finance Center")} too.`,
+      nbSays(n, "I wrote the first version because I missed my bus three nights running. I still check the app before I leave the office"), "%fan"] }),
+  ratna: (r, x, n) => ({ sec: "society", kicker: "Health",
+    head: `${esc(n.name)} opens the city’s first children’s heart unit`,
+    dek: `${r.int(18, 32)} beds, two theatres, and a playroom with a view of the bay.`,
+    body: [`${nbWho(n)}, opened a children’s heart unit at Coastal General Hospital yesterday. Until now, families had to fly out of the city for the surgery.`,
+      nbSays(n, "No family should have to pack a suitcase to save their child’s heart. Now they can take the bus"), "%fan"] }),
+  yusuf: (r, x, n) => ({ sec: "business", kicker: "The port", at: x.S.port,
+    head: `${esc(n.name)} brings in his ${n0(r.int(3000, 4200))}th ship past the lighthouse`,
+    dek: `The harbour pilot climbs a rope ladder at sea, in any weather, to steer the giants into port.`,
+    body: [`At four this morning ${nbWho(n)}, climbed aboard a container ship outside the breakwater and steered her past ${placeLink(x.S.light, "the lighthouse")} into ${placeLink(x.S.port)}.`,
+      nbSays(n, "My father fished where the container quay is now. He would laugh to see the size of the boats I drive"), "%fan"] }),
+  nadia: (r, x, n) => ({ hot: true, sec: "sport", kicker: "Swimming", at: x.S.res,
+    head: `${esc(n.name)} breaks the national record at the Reservoir pool`,
+    dek: `The Olympic silver medallist went ${r.int(1, 3)} tenths faster than her best, on a Tuesday morning.`,
+    body: [`${nbWho(n)}, swam the 200 m butterfly in a national record time at the aquatic centre by ${placeLink(x.S.res)}, in an ordinary training session.`,
+      nbSays(n, "Four hundredths. I think about those four hundredths every morning. Today I found a few more"), "%fan"] }),
+  teguh: (r, x, n) => ({ sec: "society", kicker: "Food",
+    head: `Pak Teguh’s satay: ${r.int(45, 46)} years, same corner, same price for students`,
+    dek: `The night market’s most famous grill has never taken a day off for rain.`,
+    body: [`${nbWho(n)}, lit his charcoal at five, as he has for more than four decades. By seven the queue for his satay was longer than the market.`,
+      nbSays(n, "People ask for the recipe. I tell them: peanuts, patience and forty-five years. They don’t like that answer"), "%fan"] }),
+  citra: (r, x, n) => ({ sec: "culture", kicker: "Art",
+    head: `${esc(n.name)} paints the last mangrove on the toll ring pillars`,
+    dek: `${n0(r.int(380, 460))} pillars, four thousand litres of paint, two years: the grey columns are a forest now.`,
+    body: [`${nbWho(n)}, finished the final pillar of her mangrove mural under the Inner Toll Ring yesterday, watched by a crowd on the footpath below.`,
+      nbSays(n, "Drivers up top never see it. It is for the people walking underneath. They deserve the forest more"), "%fan"] }),
+  arif: (r, x, n) => ({ sec: "business", kicker: "Aviation", at: x.S.air,
+    head: `Captain ${esc(n.name.split(" ").pop())} flies Coastal Air’s new long-haul jet home`,
+    dek: `The chief pilot waved to the crowd on the airport bridge on the way in.`,
+    body: [`${nbWho(n)}, landed Coastal Air’s first long-haul jet at ${placeLink(x.S.air)} this morning after a ${r.int(11, 14)}-hour delivery flight.`,
+      nbSays(n, "From up there the city looks like a model. Then you smell the satay at the gate and you know you are home"), "%fan"] }),
+  mei: (r, x, n) => ({ dusk: true, sec: "business", kicker: "Hotels", at: x.S.marina,
+    head: `${esc(n.name)}’s Grand Harbour hosts ${r.int(9, 16)} weddings in one weekend`,
+    dek: `The marble lobby at the foot of the World Finance Center is the city’s favourite place to say yes.`,
+    body: [`${nbWho(n)}, says the Grand Harbour hosted more weddings between Friday and Sunday than ever before, at the hotel on ${placeLink(x.S.marina, "the marina")}.`,
+      nbSays(n, "Every couple wants the photo on the staircase. We now schedule the staircase like a runway"), "%fan"] }),
+  rahul: (r, x, n) => ({ sec: "culture", kicker: "Comedy", at: x.S.theme,
+    head: `${esc(n.name)} adds a fourth night of Mixed Rice; it sells out by lunch`,
+    dek: `The comedian’s show about growing up between three kitchens is the most quoted hour in the city.`,
+    body: [`${nbWho(n)}, added a fourth night at ${placeLink(x.S.theme, "the Theme Park amphitheatre")} after three sold out. The fourth went before noon.`,
+      nbSays(n, "My mother asked if the fourth night pays more. I said no, Mum, it is the same show. She said then why do it"), "%fan"] }),
+  yohana: (r, x, n) => ({ sec: "nature", kicker: "The bay", at: x.S.light,
+    head: `${esc(n.name)} finds ${r.int(14, 30)} new coral colonies on the breakwater`,
+    dek: `The marine park in the outer bay is working, her survey says.`,
+    body: [`Diving off the breakwater past ${placeLink(x.S.light, "the lighthouse")}, ${nbWho(n)}, counted young coral colonies that were not there last year.`,
+      nbSays(n, "The city looks at the water and sees a view. I see neighbours moving in"), "%fan"] }),
+  omar: (r, x, n) => ({ sec: "culture", kicker: "Books",
+    head: `Assegaf Books turns ${r.int(88, 96)}, and ${esc(n.name)} still lets anyone read anything`,
+    dek: `The city’s oldest bookshop marks its birthday with a reading that ran past midnight.`,
+    body: [`${nbWho(n)}, opened his grandfather’s bookshop at nine as usual, and closed it after midnight when the last reader finished the last poem of the birthday reading.`,
+      nbSays(n, "I do not sell books. I lend people a chair, and the books do the selling"), "%fan"] }),
+  sophie: (r, x, n) => ({ dusk: true, sec: "culture", kicker: "Music", at: x.S.central,
+    head: `${n0(r.int(12, 24) * 1000)} on the lawns as ${esc(n.name)} pairs Sibelius with gamelan`,
+    dek: `The Coastal Philharmonic’s free open-air night filled the park.`,
+    body: [`${nbWho(n)}, conducted the Coastal Philharmonic and a gamelan ensemble side by side in ${placeLink(x.S.central, "the park")} last night, in front of thousands on blankets.`,
+      nbSays(n, "An orchestra is a hundred people agreeing to listen to each other. Tonight the whole park did"), "%fan"] }),
+  kenji: (r, x, n) => ({ sec: "city", kicker: "Bridges", at: x.S.bb || x.S.hb,
+    head: `${esc(n.name)} climbs the Bay Bridge towers for their birthday inspection`,
+    dek: `The retired engineer still keeps his white helmet by the door.`,
+    body: [`${nbWho(n)}, joined the inspection team on ${placeLink(x.S.bb || x.S.hb, "the Bay Bridge")} this week, ${r.int(10, 15)} years after his towers first carried traffic.`,
+      nbSays(n, "A bridge is a promise that two sides will keep talking. I like to check the promise is still being kept"), "%fan"] }),
+  amara: (r, x, n) => ({ sec: "business", kicker: "Fashion", at: x.S.towers,
+    head: `${esc(n.name)} shows her batik-and-Ankara collection on the skywalk`,
+    dek: `The runway ran between the twin towers, high above the avenue.`,
+    body: [`${nbWho(n)}, turned the glass skywalk at the ${placeLink(x.S.towers, "twin towers")} into a runway for her new Okafor & Sons collection, mixing Lagos wax prints with hand-drawn batik.`,
+      nbSays(n, "Lagos taught me colour. This city taught me patience. Batik needs both"), "%fan"] }),
+  damar: (r, x, n) => ({ sec: "business", kicker: "Arus Motors", at: x.S.port,
+    head: `${esc(n.name)}: from his father’s repair shop to the city’s own car brand`,
+    dek: `The founder of Arus Motors was born by the Seaport. Now he builds cars four streets from where he grew up.`,
+    body: [`${nbWho(n)}, still keeps the spanner his father gave him on his desk at the Arus plant by ${placeLink(x.S.port)}. He sketched cars in his school books, worked abroad for fifteen years, then came home to build the Teluk, the Ombak and the Tanjung.`,
+      nbSays(n, "I drew these cars at a school desk in this city. It felt wrong to build them anywhere else"), "%fan"] }),
+  wayan: (r, x, n) => ({ sec: "sport", kicker: "Surfing", at: x.S.light,
+    head: `${esc(n.name)} wins at home on the reef break past the lighthouse`,
+    dek: `A ${r.int(2, 3)}-metre swell, a perfect ten, and a beach full of his swimming students.`,
+    body: [`${nbWho(n)}, won the Coastal Open on the reef break past ${placeLink(x.S.light, "the lighthouse")}, with a perfect ten in the final.`,
+      nbSays(n, "The sea is the same for everybody. Today it was kind to me. Tomorrow I am back on the lifeguard tower"), "%fan"] }),
+};
+// a fan, a neighbour or a colleague who saw it
+function nbFan(r, n) {
+  const c = someone(r, (p) => p.age >= 14);
+  if (!c) return "";
+  const first = n.name.replace(/^(Dr|Captain|Pak) /, "").split(" ")[0];
+  const lines = [`I have followed ${first} for years. Seeing it in person, I had goosebumps`, `My whole street was talking about it this morning`,
+    `${first} is one of us. That is why the city loves them`, `I took my kids. They will remember it longer than I will`, `We waited two hours. Worth every minute`];
+  return quote(c, r.pick(lines));
+}
+function notableStories(key, x) {
+  if (typeof NOTABLES === "undefined") return [];
+  const order = rngOf("faces " + key).shuffle(NOTABLES), featured = new Set(order.slice(0, 4).map((n) => n.key));
+  return order.map((n) => {
+    const fn = NB_STORIES[n.key]; if (!fn) return null;
+    const sr = rngOf(key + " nb " + n.key);
+    let s = null;
+    try { s = fn(sr, x, n); } catch (e) { console.warn("notable story", n.key, e); }
+    if (!s) return null;
+    return { id: `${key}-nb-${n.key}`, nb: n, featured: featured.has(n.key), pic: nbPic(n), ...s, body: s.body.map((p) => (p === "%fan" ? nbFan(sr, n) : p)).filter(Boolean) };
+  }).filter(Boolean);
+}
+
+/* ---------------- Arus Motors, the city's own car brand ----------------
+ * Founded by Damar Wicaksono (notables.js), plant by the Seaport. Three cars from Riza's sketches, each photographed
+ * from the front, side and back (web/assets/news/arus-*.webp). The brand launched in the paper of ARUS_LAUNCH and
+ * runs a story every day from then: the launch first, then one car, the plant or the sales race in turn. A story's
+ * `gallery` shows under its photo on the article page. */
+const ARUS_LAUNCH = "2026-12-04";
+const ARUS_CARS = {
+  teluk: { name: "Teluk", kind: "sedan", word: "bay", views: ["front", "side", "rear"], price: [389, 459] },
+  ombak: { name: "Ombak", kind: "coupé", word: "wave", views: ["front", "side", "rear"], price: [729, 849] },
+  tanjung: { name: "Tanjung", kind: "electric SUV", word: "cape", views: ["front", "side", "rear"], price: [529, 619] },
+};
+const arusSrc = (k, v) => `assets/news/arus-${k === "teluk" ? "sedan" : k === "ombak" ? "coupe" : "suv"}-${v}.webp`;
+const arusGallery = (k) => ARUS_CARS[k].views.map((v) => ({ src: arusSrc(k, v), caption: `The Arus ${ARUS_CARS[k].name}, ${v === "rear" ? "from behind" : v === "side" ? "in profile" : "from the front"}.` }));
+function arusStory(key, x, r) {
+  if (key < ARUS_LAUNCH) return null;
+  const d = typeof notableOf === "function" ? notableOf("damar") : null;
+  const D = d ? nbLink(d) : "Damar Wicaksono", Dw = d ? nbWho(d) : "Damar Wicaksono, the founder";
+  const port = x.S.port, plant = port ? placeLink(port, "the plant by the Seaport") : "the plant by the port";
+  const day = Math.round((new Date(key + "T12:00:00") - new Date(ARUS_LAUNCH + "T12:00:00")) / 864e5);
+  const fan = () => { const c = someone(r, (p) => p.age >= 20 && p.age < 70); return c ? quote(c, r.pick(["I have waited my whole life to buy a car made in my own city", "My father fixed motorbikes for Damar’s father. Now look", "I test drove it twice. My wife says the third time I have to buy it", "It looks like nothing else on the toll ring"])) : ""; };
+  const base = { sec: "business", kicker: "Arus Motors", at: port, arus: true };
+  if (day === 0) return { ...base, hot: true, kicker: "Made here",
+    pic: { src: arusSrc("ombak", "front"), caption: "The Arus Ombak coupé, one of the three cars Arus Motors showed at its plant by the Seaport." },
+    head: "Arus Motors: the city builds its own cars",
+    dek: "A local brand unveils three models at once, a sedan, a coupé and an electric SUV, all built at the port.",
+    gallery: [["assets/news/arus-lineup.webp", "The first three: Teluk, Ombak and Tanjung."], [arusSrc("teluk", "front"), "The Teluk sedan."], [arusSrc("tanjung", "front"), "The electric Tanjung SUV."]].map(([src, caption]) => ({ src, caption })),
+    body: [`The city has its own car brand. Arus Motors, founded by ${Dw}, born and raised by the Seaport, showed its first three cars yesterday to a crowd that filled the plant yard: the Teluk sedan, the low Ombak coupé and the electric Tanjung SUV.`,
+      `Every model is named after the coast: teluk is the bay, ombak the wave, tanjung the cape. All three are built at ${plant}, where ${n0(r.int(1800, 2600))} people will work by next year.`,
+      d ? nbSays(d, "I drew these cars at a school desk in this city. It felt wrong to build them anywhere else") : "", fan(),
+      `Orders open on Monday. The Teluk starts at ${r.int(389, 429)} million rupiah, the Tanjung at ${r.int(529, 569)} million and the Ombak at ${r.int(729, 779)} million.`] };
+  const turn = ["teluk", "ombak", "tanjung", "plant", "sales"][(day - 1) % 5];
+  if (ARUS_CARS[turn]) {
+    const c = ARUS_CARS[turn], view = r.pick(["front", "side", "rear"]);
+    const head = { teluk: `Road test: the Arus Teluk, a family sedan that drives like it was made for these streets`,
+      ombak: `The Arus Ombak coupé: ${r.int(0, 1) ? "first drive on the coast road" : "the wave you can drive"}`,
+      tanjung: `The electric Tanjung SUV goes on sale, and ${n0(r.int(4, 9) * 1000)} people have already ordered one` }[turn];
+    const dek = { teluk: "Quiet on the toll ring, easy in the lanes, and room for three generations.",
+      ombak: "Long bonnet, short tail, the city’s skyline in every reflection.",
+      tanjung: `Two-tone, high and silent; ${r.int(480, 560)} km on a charge.` }[turn];
+    const lines = { teluk: `We drove the Teluk from the suburbs to the World Finance Center in the morning rush. It is soft over the speed bumps, quiet at toll ring speed, and its rear seats fit three adults and a grandmother’s shopping.`,
+      ombak: `The Ombak is the car Arus wants you to look at: a long bonnet, a body that swells over the rear wheels and a tail cut off clean. On the coast road at dawn it is loud enough to make you smile and quiet enough to keep the neighbours friendly.`,
+      tanjung: `The Tanjung is the one the city is buying: an electric SUV with a black roof, wheels like turbine blades and a charging map that already covers every toll ring interchange.` }[turn];
+    return { ...base, hot: turn !== "teluk", kicker: `Arus ${c.name}`, pic: { src: arusSrc(turn, view), caption: `The Arus ${c.name} ${c.kind}.` },
+      head, dek, gallery: arusGallery(turn),
+      body: [lines, `The ${c.name}, named after the ${c.word}, costs from ${r.int(c.price[0], c.price[1])} million rupiah and is built at ${plant}.`,
+        d ? nbSays(d, r.pick(["We test every car on these roads first. If it works in the evening rush here, it works anywhere", "I wanted a car that looks like it belongs on our coast", "My father taught me to listen to an engine. I still drive every car before it leaves the plant"])) : "", fan()] };
+  }
+  if (turn === "plant") return { ...base, kicker: "Industry", pic: { src: "assets/news/arus-lineup.webp", caption: "The Teluk, Ombak and Tanjung, built at the Arus plant by the Seaport." },
+    head: `Arus Motors adds a night shift: ${n0(r.int(140, 260))} cars a day leave the plant by the port`,
+    dek: `${n0(r.int(600, 900))} new jobs, most of them for people from the port districts.`,
+    body: [`The Arus plant by the Seaport will run around the clock from next month. ${Dw}, says demand for the Tanjung SUV is twice what the brand planned for.`,
+      d ? nbSays(d, "My father’s shop was four streets from here. Half the people on the night shift grew up on those streets") : "", fan()] };
+  return { ...base, kicker: "Car sales", pic: { src: arusSrc("tanjung", "rear"), caption: "The Arus Tanjung, the city’s best-selling new car this month." },
+    head: `The city’s best-selling car this month is made in the city`,
+    dek: `The Arus Tanjung outsold every imported SUV; the Teluk is third among sedans.`,
+    body: [`Registration figures show the electric Tanjung was the most registered new car in the city last month, ${n0(r.int(1100, 1900))} in all, ahead of every import.`,
+      d ? nbSays(d, "People here want to drive something that was made here. I understand them, because I am one of them") : "", fan()] };
+}
+
 /* development news from the real drawings */
 function devStories(x) {
   const out = [];
@@ -428,19 +658,81 @@ function issue(d) {
     try { s = fn(sr, x); } catch (e) { console.warn("story", k, e); }
     if (s) made.push({ id: `${key}-${k}`, ...s, body: s.body.filter(Boolean) });
   }
+  // the famous faces of the day, spread through the paper (one of them near the top)
+  const faces = notableStories(key, x), extra = faces.filter((s) => !s.featured);
+  faces.filter((s) => s.featured).forEach((s, i) => made.splice(i === 0 ? r.int(0, 2) : r.int(0, made.length), 0, s));
+  // Arus Motors, the city's car brand: in every paper from its launch, the launch day as the lead
+  let ar = null;
+  try { ar = arusStory(key, x, rngOf(key + " arus")); } catch (e) { console.warn("arus", e); }
+  if (ar) made.splice(key === ARUS_LAUNCH ? 0 : r.int(1, 3), 0, { id: `${key}-arus`, ...ar, body: ar.body.filter(Boolean) });
   const own = (city.news || []).filter((n) => n.date === key).map((n) => ({ id: `${key}-u${n.id}`, own: n, sec: n.sec || "city", kicker: "Our reporter", head: esc(n.head), dek: "", body: esc(n.body).split(/\n{2,}/).map((p) => p.replace(/\n/g, "<br>")) }));
   const dev = devStories(x).map((s) => ({ id: `${key}-${s.key}`, ...s.story, body: s.story.body.filter(Boolean) }));
   const hot = made.filter((s) => s.hot);
-  const lead = own[0] || hot[0] || made[0];
+  const lead = own[0] || (key === ARUS_LAUNCH && made.find((s) => s.arus)) || hot[0] || made[0];
   const rest = made.filter((s) => s !== lead);
   const seconds = rest.filter((s) => s.hot).slice(0, 2);
   const others = rest.filter((s) => !seconds.includes(s));
-  return { key, x, lead, seconds, others, own: own.slice(1), dev, all: [...own, ...made, ...dev], weather: weather(r, d) };
+  return { key, x, lead, seconds, others, own: own.slice(1), dev, all: [...own, ...made, ...dev, ...extra], weather: weather(d) };
 }
-function weather(r, d) {
-  const wet = [10, 11, 0, 1, 2].includes(d.getMonth());
+
+/* ---------------- weather ----------------
+ * Each day's weather is seeded by its date (so the forecast for tomorrow is what tomorrow's paper will say), and each
+ * hour follows a tropical day: coolest at six, hottest at two, rain most likely in the afternoon. The live traffic
+ * (traffic.js) asks weatherAt(hour) whether it is raining now. */
+function weather(d) {
+  const r = rngOf("weather " + iso(d)), wet = [10, 11, 0, 1, 2].includes(d.getMonth());
   const kind = r.weighted(wet ? [["Showers", 4], ["Thunderstorms", 3], ["Cloudy", 2], ["Sunny spells", 2]] : [["Sunny", 5], ["Hazy sun", 3], ["Cloudy", 2], ["Showers", 1]]);
   return { kind, hi: r.int(30, 34), lo: r.int(24, 27), sea: r.pick(["calm", "slight", "moderate"]), wind: r.int(6, 22) };
+}
+const RAIN_BASE = { Sunny: 0.04, "Hazy sun": 0.06, Cloudy: 0.16, "Sunny spells": 0.2, Showers: 0.42, Thunderstorms: 0.48 };
+function hourWeather(d, h) {
+  const w = weather(d);
+  const prof = h >= 13 && h <= 19 ? 1.55 : h >= 20 || h <= 2 ? 0.75 : 0.55;
+  const chance = Math.min(0.92, RAIN_BASE[w.kind] * prof);
+  const rain = rngOf(`rain ${iso(d)} ${h}`)() < chance * 0.85;
+  const storm = rain && w.kind === "Thunderstorms" && h >= 13 && h <= 20;
+  const shape = h >= 6 && h <= 14 ? (1 - Math.cos((Math.PI * (h - 6)) / 8)) / 2 : Math.pow((1 + Math.cos((Math.PI * (((h + 24 - 14) % 24))) / 16)) / 2, 1.6); // evenings cool fast
+  const temp = w.lo + (w.hi - w.lo) * shape - (rain ? 2 : 0);
+  const night = h < 6 || h >= 18;
+  const sky = storm ? "Thunderstorm" : rain ? "Rain" : w.kind === "Cloudy" ? "Cloudy" : night ? (w.kind === "Sunny" ? "Clear" : "Partly cloudy") : w.kind === "Showers" || w.kind === "Thunderstorms" ? "Sunny spells" : w.kind;
+  return { h, temp, chance, rain, storm, sky, night };
+}
+const wibDate = () => { const n = new Date(Date.now() + 7 * 3600e3); return { d: new Date(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 12), h: n.getUTCHours(), m: n.getUTCMinutes() }; };
+function weatherAt(h) { return hourWeather(wibDate().d, h); }
+const WX_ICON = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  cloud: '<path d="M7 18.5h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 7 18.5z"/>',
+  part: '<path d="M8.5 3.5v1.6M3.6 8.4h1.6M5 5l1.1 1.1M12 5l-1.1 1.1"/><path d="M5.6 11a3.3 3.3 0 1 1 6-2.6"/><path d="M9 19.5h8.5a3.5 3.5 0 0 0 .3-7 4.7 4.7 0 0 0-9 1A3 3 0 0 0 9 19.5z"/>',
+  rain: '<path d="M7 14.5h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 7 14.5z"/><path d="M8 17.5l-1 3M12 17.5l-1 3M16 17.5l-1 3"/>',
+  storm: '<path d="M7 14.5h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 7 14.5z"/><path d="M12.5 15l-2 3.5h3l-2 3.5"/>',
+  haze: '<circle cx="12" cy="10" r="3.6"/><path d="M4 16h16M6 19.5h12M12 2.5v2M4.5 10h2M17.5 10h2"/>',
+};
+const wxIcon = (sky, night) => {
+  const k = { Thunderstorm: "storm", Thunderstorms: "storm", Rain: "rain", Showers: "rain", Cloudy: "cloud", "Sunny spells": "part", "Partly cloudy": "part", "Hazy sun": "haze", Clear: "moon", Sunny: night ? "moon" : "sun" }[sky] || "sun";
+  return `<svg class="wx-ic" viewBox="0 0 24 24" aria-hidden="true">${WX_ICON[k]}</svg>`;
+};
+/* the forecast: now, the next hours, the next five days (today's paper only) */
+function forecastBox(P) {
+  const { d, h, m } = wibDate();
+  const now = hourWeather(d, h), nxt = hourWeather(d, (h + 1) % 24), w = weather(d);
+  const temp = now.temp + (nxt.temp - now.temp) * (m / 60);
+  const hours = Array.from({ length: 8 }, (_, k) => { const t = h + 1 + k; const dd = new Date(d.getTime() + Math.floor(t / 24) * 864e5); return hourWeather(dd, t % 24); });
+  // when is it going to rain?
+  const wet = hours.find((x) => x.rain);
+  const line = now.rain ? `${now.storm ? "Thunderstorm" : "Rain"} over the city now${hours[0].rain ? ", easing later" : ", clearing within the hour"}.`
+    : wet ? `${wet.storm ? "Thunderstorms" : "Rain"} likely from ${String(wet.h).padStart(2, "0")}:00. Take an umbrella.` : `Dry for the next eight hours.`;
+  const days = Array.from({ length: 5 }, (_, k) => { const dd = new Date(d.getTime() + (k + 1) * 864e5), x = weather(dd);
+    return { dd, x, ch: Math.round(Math.max(...[9, 12, 15, 18].map((hh) => hourWeather(dd, hh).chance)) * 100) }; });
+  const lo = Math.min(w.lo, ...days.map((x) => x.x.lo)) - 1, hi = Math.max(w.hi, ...days.map((x) => x.x.hi)) + 1;
+  const pc = (v) => (((v - lo) / (hi - lo)) * 100).toFixed(1);
+  return `<div class="np-wx">
+    <div class="np-label">Weather</div>
+    <div class="np-wx-now">${wxIcon(now.sky, now.night)}<b>${Math.round(temp)}°</b><span><strong>${esc(now.sky)}</strong>${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} WIB · today ${w.lo}° to ${w.hi}°<br>Wind ${w.wind} km/h · sea ${w.sea}</span></div>
+    <p class="np-wx-line">${line}</p>
+    <div class="np-wx-hours">${hours.map((x) => `<div><small>${String(x.h).padStart(2, "0")}</small>${wxIcon(x.sky, x.night)}<b>${Math.round(x.temp)}°</b><i class="bar"><em style="height:${Math.round(x.chance * 100)}%"></em></i><small>${Math.round(x.chance * 100)}%</small></div>`).join("")}</div>
+    <div class="np-wx-days">${days.map(({ dd, x, ch }) => `<div><span>${DAYS[dd.getDay()].slice(0, 3)}</span>${wxIcon(x.kind)}<span class="np-wx-k">${esc(x.kind === "Thunderstorms" ? "Storms" : x.kind)}</span><small>${x.lo}°</small><i class="rng"><em style="left:${pc(x.lo)}%;right:${(100 - pc(x.hi)).toFixed(1)}%"></em></i><small>${x.hi}°</small><small class="np-wx-ch">${ch}%</small></div>`).join("")}</div>
+  </div>`;
 }
 
 /* ---------------- render ----------------
@@ -495,6 +787,7 @@ const num = (v, dp = 2) => v.toLocaleString("en-US", { minimumFractionDigits: dp
 function renderFront(h) {
   const root = $("#front");
   if (!root) return;
+  setTimeout(() => { if (typeof trafficMount === "function") trafficMount(); }, 0); // start or stop the live traffic panel
   let story = null, section = null;
   if (h && h.startsWith("story-")) {
     const id = h.slice(6), d = new Date(id.slice(0, 10) + "T12:00:00");
@@ -523,7 +816,7 @@ function renderFront(h) {
       </div>
       <div class="np-box"><small>Coastal Exchange</small><b>${num(ccx.v, 0)}</b><span class="${up(ccx.pct)}">${ccx.ch >= 0 ? "▲" : "▼"} ${num(Math.abs(ccx.ch))} today</span></div>
     </header>
-    <nav class="np-nav"><a href="#front" class="${!section && !story ? "on" : ""}">Headlines</a>${Object.entries(SEC).map(([k, v]) => `<a href="#section-${k}" class="${section === k ? "on" : ""}">${v}</a>`).join("")}<a href="#people">People</a><a href="#map">Map</a><a href="#origins">Origins</a></nav>`;
+    <nav class="np-nav">${Object.entries(NAV).map(([k, v]) => `<a href="#section-${k}" class="${section === k ? "on" : ""}">${v[0]}</a>`).join("")}</nav>`;
   if (story) {
     const s = P.all.find((k) => k.id === story);
     root.innerHTML = head + (s ? articleView(s, P) : `<p class="np-empty">That story is not in this issue. <a href="#front">Back to the headlines</a></p>`);
@@ -545,6 +838,7 @@ function renderFront(h) {
   root.innerHTML = head + `
     <section class="np-hero">
       <article class="np-lead">
+        <figure class="np-lead-pic np-cover" title="Paste or drop a photo here to change the cover">${link(lead, `<img src="${esc(ph.src)}" alt="">`)}</figure>
         <div class="np-lead-text">
           ${kick(lead)}
           <h2 class="np-lead-head">${link(lead, lead.head)}</h2>
@@ -554,13 +848,13 @@ function renderFront(h) {
           </div>
           ${by(lead, P, true)}
         </div>
-        <figure class="np-lead-pic np-cover" title="Paste or drop a photo here to change the cover">${link(lead, `<img src="${esc(ph.src)}" alt="">`)}<figcaption>${ph.caption}</figcaption></figure>
       </article>
       ${feature ? `<article class="np-feature" style="background-image:url('${esc(fph.src)}')">
         <div class="np-feature-in">${kick(feature)}<h2>${link(feature, feature.head)}</h2><p>${feature.dek || ""}</p>${by(feature, P, true)}</div>
       </article>` : ""}
     </section>
-    <section class="np-strip5">${strip.map((s) => `<article>${link(s, pic(s, 0.75, 7))}<div>${kick(s)}<h3>${link(s, s.head)}</h3></div></article>`).join("")}</section>
+    <section class="np-strip5">${strip.map((s) => `<article>${link(s, pic(s, 0.75, 7))}<div><div class="np-kicker">${esc(SEC[s.sec] || "")}</div><h3>${link(s, s.head)}</h3></div></article>`).join("")}</section>
+    ${typeof trafficPanel === "function" && isToday ? trafficPanel() : ""}
     <section class="np-body">
       <div class="np-now">
         <div class="np-label">Right now</div>
@@ -573,15 +867,18 @@ function renderFront(h) {
         ${marketBox(mk)}
       </div>
       <aside class="np-aside">
-        <a class="np-origins" href="#origins"><img src="assets/sketches2008/first-map.webp" alt="The first pencil map of the city, 2008"><span><small>From the sketchbook · 2008</small><b>Why I built ${esc(name)}</b><em>The pencil drawings the city grew from, by Nuriza Saputra.</em></span></a>
+        ${facesToday(P)}
+        ${isToday ? forecastBox(P) : ""}
         <div class="np-label">Top news</div>
         ${[...P.dev.slice(0, 1), ...rest.slice(0, 4)].map((s, i) => `<article class="np-top-item">${i === 0 ? link(s, pic(s, 0.62, 6)) : ""}<div class="np-ti"><h4>${link(s, plain(s.head))}</h4>${by(s, P)}</div>${i ? link(s, pic(s, 1, 8)) : ""}</article>`).join("")}
-        ${rest.length > 4 ? `<div class="np-label">Around town</div>` : ""}
-        ${rest.slice(4).map((s) => `<article class="np-top-item"><div class="np-ti"><h4>${link(s, plain(s.head))}</h4>${by(s, P)}</div></article>`).join("")}
-        ${advert(P)}
-        ${facesBox(P)}
-        ${notices(P)}
+        <a class="np-origins" href="#origins"><img src="assets/sketches2008/first-map.webp" alt="The first pencil map of the city, 2008"><span><small>From the sketchbook · 2008</small><b>Why I built ${esc(name)}</b><em>The pencil drawings the city grew from, by Nuriza Saputra.</em></span></a>
       </aside>
+    </section>
+    <section class="np-band">
+      ${rest.length > 4 ? `<div><div class="np-label">Around town</div>${rest.slice(4, 10).map((s) => `<article class="np-top-item"><div class="np-ti"><h4>${link(s, plain(s.head))}</h4>${by(s, P)}</div></article>`).join("")}</div>` : ""}
+      <div>${facesBox(P)}</div>
+      <div>${notices(P)}</div>
+      <div>${advert(P)}</div>
     </section>
     <section class="np-write">
       <details><summary>Write a story for this issue</summary>
@@ -634,9 +931,9 @@ function advert(P) {
     <small>Advertisement</small><b>Twin Towers Malls</b><span>Two malls, one skywalk. Open till midnight all December.</span></a>`;
 }
 function sectionView(k, P) {
-  const list = P.all.filter((s) => s.sec === k);
-  return `<section class="np-section"><h2 class="np-sec-h">${esc(SEC[k] || k)}</h2>
-    ${list.length ? list.map((s) => `<article class="np-sec-item">${link(s, pic(s, 0.62, 6))}<div>${kick(s)}<h3>${link(s, s.head)}</h3><p>${s.dek || ""}</p>${by(s)}</div></article>`).join("") : `<p class="np-empty">No ${esc(SEC[k] || "")} stories in this issue.</p>`}
+  const list = P.all.filter((s) => inNav(k, s)), name = NAV[k] ? NAV[k][0] : SEC[k] || k;
+  return `<section class="np-section"><h2 class="np-sec-h">${esc(name)}</h2>
+    ${list.length ? list.map((s) => `<article class="np-sec-item">${link(s, pic(s, 0.62, 6))}<div>${kick(s)}<h3>${link(s, s.head)}</h3><p>${s.dek || ""}</p>${by(s)}</div></article>`).join("") : `<p class="np-empty">No ${esc(name)} stories in this issue.</p>`}
   </section>`;
 }
 // the city from the air: the evening view for evening stories, otherwise day and dusk on alternate days.
@@ -653,7 +950,8 @@ function photo(s, P) {
 }
 function articleView(s, P) {
   const ph = photoFor(s);
-  const more = P.all.filter((k) => k.id !== s.id && k.sec === s.sec).slice(0, 4);
+  const nk = Object.keys(NAV).find((k) => inNav(k, s));
+  const more = P.all.filter((k) => k.id !== s.id && (nk ? inNav(nk, k) : k.sec === s.sec)).slice(0, 4);
   const l = locOf(s);
   return `<article class="np-article">
     <a href="#front" class="np-back">← Headlines</a>
@@ -662,10 +960,18 @@ function articleView(s, P) {
     ${s.dek ? `<p class="np-a-dek">${s.dek}</p>` : ""}
     <div class="np-a-by">${by(s, P, true)}${l ? `<a href="#" class="pl" data-map="${l.x},${l.y}">Show on map</a>` : ""}</div>
     <figure class="np-a-pic">${ph ? `<img src="${esc(ph.src)}" alt="">` : pic(s, 0.5, 5)}<figcaption>${ph ? ph.caption : "From above: where it happened."}</figcaption></figure>
+    ${s.gallery ? `<div class="np-gallery">${s.gallery.map((g) => `<figure><img src="${esc(g.src)}" alt="" loading="lazy"><figcaption>${g.caption}</figcaption></figure>`).join("")}</div>` : ""}
     ${s.body.map((p) => `<p>${p}</p>`).join("")}
     ${s.own ? `<button class="linkish danger" data-np="del" data-id="${s.own.id}">Remove this story</button>` : ""}
-    ${more.length ? `<div class="np-more"><div class="np-label">More ${esc(SEC[s.sec] || "")}</div><div class="np-strip5">${more.map((k) => `<article>${link(k, pic(k, 0.75, 7))}<div><h3>${link(k, k.head)}</h3></div></article>`).join("")}</div></div>` : ""}
+    ${more.length ? `<div class="np-more"><div class="np-label">More ${esc(nk ? NAV[nk][0] : SEC[s.sec] || "")}</div><div class="np-strip5">${more.map((k) => `<article>${link(k, pic(k, 0.75, 7))}<div><h3>${link(k, k.head)}</h3></div></article>`).join("")}</div></div>` : ""}
   </article>`;
+}
+/* the famous faces in today's paper: portrait, name, and a link to their story */
+function facesToday(P) {
+  const list = P.all.filter((s) => s.nb && s.featured);
+  if (!list.length || typeof portrait !== "function") return "";
+  return `<div class="np-label">In the news today</div>
+    <div class="np-celebs">${list.map((s) => `<a href="#story-${s.id}">${portrait(s.nb)}<b>${esc(s.nb.name)}</b><small>${esc(s.nb.role)}</small></a>`).join("")}</div>`;
 }
 function facesBox(P) {
   const r = rngOf("faces " + P.key), c = someone(r, (p) => p.age >= 18);

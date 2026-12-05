@@ -113,6 +113,9 @@ function save() {
     if (useServer) {
       try {
         const r = await fetch("api/city", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(city) });
+        if (r.status === 409) {   // the city was changed on the Mac (a road network import): load that one, never save over it
+          toast("The city was updated on the Mac — reloading"); setTimeout(() => location.reload(), 1200); return;
+        }
         if (!r.ok) throw new Error(r.status);
         $("#save-state").textContent = "saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         return;
@@ -1117,7 +1120,7 @@ async function rebuildNetwork(mode) {
         water: city.features.filter((f) => (f.type === "water" || (f.gated && f.id !== d.id)) && near(f)).map((f) => f.pts),
         // where districts overlap, the land belongs to the one listed first (same rule as the generator)
         // gated neighbourhoods own their land outright
-        claimed: d.gated ? [] : city.features.filter((f) => f.type === "plot" && near(f) && (f.gated || city.features.indexOf(f) < city.features.indexOf(d))).map((f) => f.pts),
+        claimed: d.gated ? [] : city.features.filter((f) => f.type === "plot" && f !== d && near(f) && (f.gated || f.forest || f.reserve || city.features.indexOf(f) < city.features.indexOf(d))).map((f) => f.pts),
         seed: Math.floor(Math.random() * 1e6),
       };
       const r = await fetch("/api/district", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

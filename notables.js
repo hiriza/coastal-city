@@ -151,6 +151,12 @@ const NOTABLES = [
       "He still works the lifeguard tower every summer, and on calm days teaches children from the suburbs to swim."],
     quote: "The sea is the same for everybody. Rich kid, poor kid, it knocks you down the same way.",
     home: { kind: "suburb" }, work: { spot: ["Lighthouse"], as: "Lighthouse beach lifeguard tower" }, hobby: "teaching kids to swim at the Reservoir", vehicle: "moto" },
+  { key: "damar", name: "Damar Wicaksono", sex: "m", age: 46, born: [5, 21], role: "Car maker",
+    known: "Founder of Arus Motors, the city's own car brand: the Teluk sedan, the Ombak coupé and the Tanjung SUV.",
+    bio: ["Damar Wicaksono was born in the old harbour hospital and grew up above his father's motorbike repair shop near the Seaport, sketching cars in the margins of his school books. He studied engineering, worked for carmakers abroad for fifteen years, then came home to build his own.",
+      "Arus Motors started in a rented shed in the industrial area with eleven engineers. Today its plant by the port builds the Teluk sedan, the Ombak coupé and the electric Tanjung SUV, and every one is named after a piece of the coast he grew up on."],
+    quote: "I drew these cars at a school desk in this city. It felt wrong to build them anywhere else.",
+    home: { kind: "residential" }, work: { spot: ["Seaport", "Port"], as: "Arus Motors plant, Seaport industrial area" }, hobby: "driving the coast road at dawn in the first Ombak", vehicle: "car" },
 ];
 
 const notableOf = (key) => NOTABLES.find((n) => n.key === key) || null;
